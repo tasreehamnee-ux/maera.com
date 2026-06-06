@@ -599,10 +599,13 @@
 </head>
 <body>
 
-    <!-- Admin button removed for public view -->
+    <!-- زر فتح لوحة التحكم -->
+    <button class="admin-toggle" onclick="toggleAdminPanel()">
+        ⚙️ لوحة التحكم
+    </button>
 
     <!-- لوحة التحكم المخفية -->
-    <div class="admin-panel" id="adminPanel" style="display:none !important;">
+    <div class="admin-panel" id="adminPanel">
         <h2>🖼️ إدارة الصور</h2>
 
         <!-- منطقة الرفع -->
@@ -761,7 +764,9 @@
         <div class="slider-wrapper size-medium ratio-16-9 shape-rounded" id="sliderWrapper">
             <div class="image-counter" id="imageCounter">0 / 0</div>
 
-            <!-- Autoplay button removed -->
+            <button class="autoplay-toggle" id="autoplayBtn" onclick="toggleAutoplay()">
+                ▶️ تشغيل تلقائي
+            </button>
 
             <div class="slider-track" id="sliderTrack">
                 <div class="empty-state" style="min-width: 100%; display: flex; align-items: center; justify-content: center;">
@@ -1083,13 +1088,6 @@
                 document.getElementById('autoplayToggle').classList.add('active');
             }
         }
-
-        // ===== Auto-start slideshow =====
-        window.addEventListener('load', () => {
-            if (images.length > 0 && !isAutoplay) {
-                startAutoplay();
-            }
-        });
 
         // ===== اختصارات لوحة المفاتيح =====
         document.addEventListener('keydown', (e) => {
