@@ -705,53 +705,7 @@
             font-size: 13px;
         }
     </style>
-<script>
-// ===== PASSWORD PROTECTION =====
-(function() {
-    const correctPassword = "maera2026"; // يمكنك تغيير هذا الرمز
-    const maxAttempts = 3;
-    let attempts = 0;
 
-    function checkPassword() {
-        if (attempts >= maxAttempts) {
-            document.body.innerHTML = `
-                <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#1a1a2e;color:#e94560;font-family:'Segoe UI',Tahoma,sans-serif;text-align:center;">
-                    <div>
-                        <h1 style="font-size:3rem;margin-bottom:20px;">🚫 تم الحظر</h1>
-                        <p>لقد تجاوزت عدد المحاولات المسموح بها.</p>
-                        <p style="color:#666;margin-top:10px;">يرجى المحاولة لاحقاً.</p>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        const entered = prompt("🔐 أدخل الرمز السري للوصول إلى لوحة التحكم:");
-
-        if (entered === null) {
-            document.body.innerHTML = `
-                <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#1a1a2e;color:#fff;font-family:'Segoe UI',Tahoma,sans-serif;text-align:center;">
-                    <div>
-                        <h1 style="font-size:2rem;margin-bottom:20px;">🖼️ معرض الصور</h1>
-                        <p>هذا العرض للزوار فقط.</p>
-                        <p style="color:#888;margin-top:10px;">للإدارة، يرجى تحديث الصفحة وإدخال الرمز السري.</p>
-                        <button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#e94560;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;">🔄 تحديث</button>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        if (entered !== correctPassword) {
-            attempts++;
-            alert("❌ رمز خاطئ! المحاولات المتبقية: " + (maxAttempts - attempts));
-            checkPassword();
-        }
-    }
-
-    window.addEventListener('load', checkPassword);
-})();
-</script>
 <base target="_blank">
 </head>
 <body>
@@ -762,13 +716,10 @@
         <div class="loading-text" id="loadingText">جاري التحميل...</div>
     </div>
 
-    <!-- زر فتح لوحة التحكم -->
-    <button class="admin-toggle" onclick="toggleAdminPanel()">
-        ⚙️ لوحة التحكم
-    </button>
+    <!-- Admin panel hidden for public view -->
 
     <!-- لوحة التحكم المخفية -->
-    <div class="admin-panel" id="adminPanel">
+    <div class="admin-panel" id="adminPanel" style="display:none !important;">
         <h2>🖼️ إدارة الصور</h2>
 
         <!-- معلومات التخزين -->
@@ -935,9 +886,7 @@
         <div class="slider-wrapper size-medium ratio-16-9 shape-rounded" id="sliderWrapper">
             <div class="image-counter" id="imageCounter">0 / 0</div>
 
-            <button class="autoplay-toggle" id="autoplayBtn" onclick="toggleAutoplay()">
-                ▶️ تشغيل تلقائي
-            </button>
+            <!-- Autoplay button removed -->
 
             <div class="slider-track" id="sliderTrack">
                 <div class="empty-state" style="min-width: 100%; display: flex; align-items: center; justify-content: center;">
