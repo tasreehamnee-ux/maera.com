@@ -69,6 +69,15 @@
         .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3); }
         .gallery-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; color: var(--primary-green); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease; padding: 10px 20px; border-radius: 10px; background: rgba(13, 115, 119, 0.1); }
         .gallery-link:hover { background: rgba(13, 115, 119, 0.2); transform: translateX(-5px); }
+
+        /* Links Display */
+        .links-container { margin-top: 20px; text-align: right; max-height: 300px; overflow-y: auto; display: none; }
+        .links-container.show { display: block; }
+        .link-item { display: flex; align-items: center; gap: 10px; padding: 10px 15px; background: linear-gradient(135deg, rgba(245, 240, 232, 0.8), rgba(255, 255, 255, 0.9)); border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(212, 168, 67, 0.15); }
+        .link-item i { color: var(--accent-gold); font-size: 1rem; }
+        .link-item input { flex: 1; border: none; background: transparent; font-family: 'Cairo'; font-size: 0.8rem; color: var(--text-dark); direction: ltr; }
+        .link-item .copy-btn { background: var(--primary-blue); color: white; border: none; padding: 5px 12px; border-radius: 8px; font-family: 'Cairo'; font-size: 0.75rem; cursor: pointer; }
+
         @media (max-width: 768px) { .login-container, .upload-screen { padding: 30px 20px; } .upload-screen h1 { font-size: 1.4rem; } .upload-area { padding: 30px 20px; } }
     </style>
 <base target="_blank">
@@ -92,7 +101,7 @@
     <div class="upload-screen" id="uploadScreen">
         <div class="admin-badge"><i class="fas fa-shield-alt"></i> وضع المسؤول</div>
         <h1><i class="fas fa-cloud-upload-alt" style="color: var(--accent-gold);"></i> رفع الصور</h1>
-        <p class="subtitle">ارفع صور الفعاليات والأنشطة لعرضها في معرض الصور</p>
+        <p class="subtitle">ارفع صور الفعاليات والأنشطة - يتم رفعها إلى Imgur (مجاني)</p>
 
         <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
             <i class="fas fa-images"></i>
@@ -109,28 +118,20 @@
         </div>
 
         <button class="btn" id="uploadBtn" onclick="uploadFiles()" disabled><i class="fas fa-upload"></i> رفع الصور</button>
+
         <div class="status" id="status"></div>
+
+        <!-- Uploaded Links -->
+        <div class="links-container" id="linksContainer">
+            <h3 style="color: var(--primary-blue); margin-bottom: 15px; font-size: 1rem;"><i class="fas fa-link"></i> روابط الصور المرفوعة</h3>
+            <div id="linksList"></div>
+        </div>
+
         <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
         <a href="index.html#slider" class="gallery-link"><i class="fas fa-images"></i> عرض معرض الصور</a>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getStorage, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDs_A0u6X646sQTxpoEH80Y-fgFjU9gYLM",
-            authDomain: "maera-46640-f4c4f.firebaseapp.com",
-            projectId: "maera-46640-f4c4f",
-            storageBucket: "maera-46640-f4c4f.firebasestorage.app",
-            messagingSenderId: "99613600863",
-            appId: "1:99613600863:web:232e7b0319a91e7fac3fea",
-            measurementId: "G-3N9JE3Q51E"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const storage = getStorage(app);
-
+    <script>
         const CORRECT_PASSWORD = 'admin2026';
         if (sessionStorage.getItem('adminLoggedIn') === 'true') showUploadScreen();
 
@@ -195,6 +196,26 @@
             status.innerHTML = message;
         }
 
+        // Imgur Anonymous Upload
+        async function uploadToImgur(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('type', 'file');
+
+            const response = await fetch('https://api.imgur.com/3/image', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Client-ID 546c25a59c58ad7' // Anonymous Client ID
+                },
+                body: formData
+            });
+
+            if (!response.ok) throw new Error('Upload failed');
+            const data = await response.json();
+            if (!data.success) throw new Error(data.data.error || 'Upload failed');
+            return data.data.link;
+        }
+
         window.uploadFiles = async () => {
             if (files.length === 0) return;
             const btn = document.getElementById('uploadBtn');
@@ -202,41 +223,62 @@
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
             const progressPercent = document.getElementById('progressPercent');
+            const linksContainer = document.getElementById('linksContainer');
+            const linksList = document.getElementById('linksList');
 
-            btn.disabled = true; progressContainer.style.display = 'block'; showStatus('جاري رفع الصور...', 'info');
+            btn.disabled = true; progressContainer.style.display = 'block';
+            showStatus('جاري رفع الصور إلى Imgur...', 'info');
             let uploaded = 0, failed = 0;
+            const uploadedLinks = [];
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
-                const name = `images/${Date.now()}_${file.name}`;
-                const storageRef = ref(storage, name);
-                const task = uploadBytesResumable(storageRef, file);
+                progressText.textContent = `جاري رفع ${file.name}... (${i + 1}/${files.length})`;
+                progressPercent.textContent = Math.round((i / files.length) * 100) + '%';
+                progressFill.style.width = (i / files.length) * 100 + '%';
 
                 try {
-                    await new Promise((resolve, reject) => {
-                        task.on('state_changed',
-                            (snapshot) => {
-                                const fileProgress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                                const totalProgress = ((i + fileProgress / 100) / files.length) * 100;
-                                progressFill.style.width = totalProgress + '%';
-                                progressPercent.textContent = Math.round(totalProgress) + '%';
-                                progressText.textContent = `جاري رفع ${file.name}... (${i + 1}/${files.length})`;
-                            }, reject, resolve
-                        );
-                    });
+                    const link = await uploadToImgur(file);
+                    uploadedLinks.push({ name: file.name, link: link });
                     uploaded++;
-                } catch (error) { failed++; console.error('Error uploading', file.name, error); }
+                } catch (error) {
+                    console.error('Error uploading', file.name, error);
+                    failed++;
+                }
             }
 
             progressFill.style.width = '100%'; progressPercent.textContent = '100%';
-            if (failed === 0) showStatus(`✅ تم رفع ${uploaded} صورة بنجاح! سيتم عرضها في معرض الصور خلال لحظات.`, 'success');
-            else showStatus(`⚠️ تم رفع ${uploaded} صورة بنجاح، وفشل رفع ${failed} صورة.`, 'error');
+
+            if (failed === 0) {
+                showStatus(`✅ تم رفع ${uploaded} صورة بنجاح!`, 'success');
+            } else {
+                showStatus(`⚠️ تم رفع ${uploaded} صورة، وفشل ${failed} صورة.`, 'error');
+            }
+
+            // Show links
+            if (uploadedLinks.length > 0) {
+                linksContainer.classList.add('show');
+                linksList.innerHTML = uploadedLinks.map((item, idx) => `
+                    <div class="link-item">
+                        <i class="fas fa-image"></i>
+                        <input type="text" value="${item.link}" readonly id="link-${idx}">
+                        <button class="copy-btn" onclick="copyLink('link-${idx}')">نسخ</button>
+                    </div>
+                `).join('');
+            }
 
             setTimeout(() => {
                 files = []; document.getElementById('fileInput').value = '';
                 progressContainer.style.display = 'none'; progressFill.style.width = '0%';
                 document.getElementById('filesPreview').innerHTML = ''; updateButton();
-            }, 5000);
+            }, 10000);
+        };
+
+        window.copyLink = (id) => {
+            const input = document.getElementById(id);
+            input.select();
+            document.execCommand('copy');
+            alert('تم نسخ الرابط!');
         };
     </script>
 </body>
