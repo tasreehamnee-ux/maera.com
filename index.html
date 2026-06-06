@@ -2,67 +2,209 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>رفع الصور</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفع الصور - قسم التصاريح الأمنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
-        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #1e3a5f, #0d7377); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .box { background: white; padding: 40px; border-radius: 20px; max-width: 500px; width: 100%; text-align: center; }
-        h1 { color: #1e3a5f; margin-bottom: 20px; }
-        .upload-area { border: 3px dashed #d4a843; border-radius: 15px; padding: 40px; cursor: pointer; background: #f5f0e8; transition: all 0.3s; }
-        .upload-area:hover { background: #e8c96a; }
+        :root { --primary-blue: #1e3a5f; --primary-green: #0d7377; --accent-gold: #d4a843; --accent-gold-light: #e8c96a; --bg-cream: #f5f0e8; --text-dark: #1a1a2e; --text-muted: #6b7280; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #1e3a5f 0%, #0d7377 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+
+        /* Login Screen */
+        .login-container { background: white; padding: 50px 40px; border-radius: 24px; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 25px 60px rgba(30, 58, 95, 0.3); border: 1px solid rgba(212, 168, 67, 0.2); position: relative; overflow: hidden; }
+        .login-container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #d4a843, #e8c96a, #d4a843); }
+        .lock-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #d4a843, #e8c96a); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; color: var(--primary-blue); font-size: 2rem; box-shadow: 0 10px 30px rgba(212, 168, 67, 0.3); animation: pulse-lock 2s ease-in-out infinite; }
+        @keyframes pulse-lock { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .login-container h1 { color: var(--primary-blue); font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+        .login-container .subtitle { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 30px; }
+        .password-input-wrapper { position: relative; margin-bottom: 20px; }
+        .password-input-wrapper i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent-gold); font-size: 1.1rem; }
+        .password-input-wrapper input { width: 100%; padding: 15px 45px 15px 15px; border: 2px solid #e0e0e0; border-radius: 14px; font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 600; transition: all 0.3s ease; text-align: center; letter-spacing: 3px; }
+        .password-input-wrapper input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 4px rgba(212, 168, 67, 0.1); }
+        .login-btn { background: linear-gradient(135deg, #d4a843 0%, #e8c96a 100%); color: var(--primary-blue); border: none; padding: 16px 40px; border-radius: 14px; font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.4s ease; box-shadow: 0 10px 30px rgba(212, 168, 67, 0.3); }
+        .login-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(212, 168, 67, 0.4); }
+        .login-error { color: #e74c3c; font-size: 0.85rem; margin-top: 15px; font-weight: 600; display: none; animation: shake 0.5s ease; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .login-error.show { display: block; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary-blue); text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-top: 25px; transition: all 0.3s ease; padding: 8px 16px; border-radius: 10px; background: rgba(212, 168, 67, 0.1); }
+        .back-link:hover { background: rgba(212, 168, 67, 0.2); transform: translateX(-5px); }
+
+        /* Upload Screen */
+        .upload-screen { display: none; background: white; padding: 50px 40px; border-radius: 24px; max-width: 600px; width: 100%; text-align: center; box-shadow: 0 25px 60px rgba(30, 58, 95, 0.3); border: 1px solid rgba(212, 168, 67, 0.2); position: relative; overflow: hidden; }
+        .upload-screen::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #d4a843, #e8c96a, #d4a843); }
+        .admin-badge { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(46, 204, 113, 0.05)); color: #27ae60; padding: 8px 20px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; margin-bottom: 20px; border: 1px solid rgba(46, 204, 113, 0.3); }
+        .upload-screen h1 { color: var(--primary-blue); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px; }
+        .upload-area { border: 3px dashed var(--accent-gold); border-radius: 20px; padding: 50px 30px; cursor: pointer; background: linear-gradient(135deg, #f5f0e8, #faf8f3); transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .upload-area:hover { background: linear-gradient(135deg, #e8c96a, #f5f0e8); border-color: var(--primary-blue); transform: translateY(-3px); box-shadow: 0 15px 40px rgba(212, 168, 67, 0.2); }
+        .upload-area.dragover { background: linear-gradient(135deg, #e8c96a, #d4a843); border-color: var(--primary-blue); transform: scale(1.02); }
+        .upload-area i { font-size: 3rem; color: var(--accent-gold); margin-bottom: 15px; transition: all 0.3s ease; }
+        .upload-area:hover i { color: var(--primary-blue); transform: scale(1.1); }
+        .upload-area p { color: var(--text-dark); font-weight: 600; font-size: 1.1rem; margin-bottom: 8px; }
+        .upload-area .hint { font-size: 0.8rem; color: var(--text-muted); }
         #fileInput { display: none; }
-        .btn { background: linear-gradient(135deg, #d4a843, #e8c96a); color: #1e3a5f; border: none; padding: 15px 30px; border-radius: 12px; font-family: 'Cairo'; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 20px; width: 100%; }
-        .btn:disabled { opacity: 0.5; }
-        .status { margin-top: 15px; color: #0d7377; font-weight: 600; }
-        .progress { width: 100%; height: 8px; background: #eee; border-radius: 4px; margin-top: 15px; overflow: hidden; display: none; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #d4a843, #e8c96a); width: 0%; transition: width 0.3s; }
+        .files-preview { margin-top: 20px; text-align: right; max-height: 200px; overflow-y: auto; }
+        .file-item { display: flex; align-items: center; gap: 10px; padding: 10px 15px; background: linear-gradient(135deg, rgba(245, 240, 232, 0.8), rgba(255, 255, 255, 0.9)); border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(212, 168, 67, 0.15); transition: all 0.3s ease; }
+        .file-item:hover { border-color: var(--accent-gold); transform: translateX(-5px); }
+        .file-item i { color: var(--accent-gold); font-size: 1.2rem; }
+        .file-item span { flex: 1; font-size: 0.85rem; color: var(--text-dark); font-weight: 500; }
+        .file-item .remove-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 1rem; padding: 5px; border-radius: 50%; transition: all 0.3s ease; }
+        .file-item .remove-btn:hover { background: rgba(231, 76, 60, 0.1); transform: scale(1.2); }
+        .btn { background: linear-gradient(135deg, #d4a843 0%, #e8c96a 100%); color: var(--primary-blue); border: none; padding: 16px 40px; border-radius: 14px; font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 25px; width: 100%; transition: all 0.4s ease; box-shadow: 0 10px 30px rgba(212, 168, 67, 0.3); position: relative; overflow: hidden; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(212, 168, 67, 0.4); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .progress-container { margin-top: 20px; display: none; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+        .progress-bar { width: 100%; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #d4a843, #e8c96a, #d4a843); background-size: 200% 100%; width: 0%; transition: width 0.3s ease; border-radius: 5px; animation: shimmer-progress 2s infinite; }
+        @keyframes shimmer-progress { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .status { margin-top: 20px; padding: 15px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; display: none; animation: fade-in 0.5s ease; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .status.success { display: block; background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(46, 204, 113, 0.05)); color: #27ae60; border: 1px solid rgba(46, 204, 113, 0.3); }
+        .status.error { display: block; background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.05)); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3); }
+        .status.info { display: block; background: linear-gradient(135deg, rgba(212, 168, 67, 0.1), rgba(212, 168, 67, 0.05)); color: var(--primary-blue); border: 1px solid rgba(212, 168, 67, 0.3); }
+        .logout-btn { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 15px; transition: all 0.3s ease; }
+        .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3); }
+        .gallery-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; color: var(--primary-green); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease; padding: 10px 20px; border-radius: 10px; background: rgba(13, 115, 119, 0.1); }
+        .gallery-link:hover { background: rgba(13, 115, 119, 0.2); transform: translateX(-5px); }
+        @media (max-width: 768px) { .login-container, .upload-screen { padding: 30px 20px; } .upload-screen h1 { font-size: 1.4rem; } .upload-area { padding: 30px 20px; } }
     </style>
+<base target="_blank">
 </head>
 <body>
-    <div class="box">
-        <h1><i class="fas fa-cloud-upload-alt"></i> رفع الصور</h1>
-        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-            <p>اضغط هنا لاختيار الصور</p>
-            <p style="font-size: 0.8rem; color: #666;">JPG, PNG, WEBP</p>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="lock-icon"><i class="fas fa-lock"></i></div>
+        <h1>منطقة الإدارة</h1>
+        <p class="subtitle">هذه الصفحة مخصصة للمسؤول فقط. الرجاء إدخال كلمة المرور.</p>
+        <div class="password-input-wrapper">
+            <i class="fas fa-key"></i>
+            <input type="password" id="passwordInput" placeholder="أدخل كلمة المرور" onkeypress="if(event.key==='Enter') checkPassword()">
         </div>
+        <button class="login-btn" onclick="checkPassword()"><i class="fas fa-sign-in-alt"></i> دخول</button>
+        <div class="login-error" id="loginError"><i class="fas fa-exclamation-circle"></i> كلمة المرور غير صحيحة!</div>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-right"></i> العودة للموقع الرئيسي</a>
+    </div>
+
+    <!-- Upload Screen -->
+    <div class="upload-screen" id="uploadScreen">
+        <div class="admin-badge"><i class="fas fa-shield-alt"></i> وضع المسؤول</div>
+        <h1><i class="fas fa-cloud-upload-alt" style="color: var(--accent-gold);"></i> رفع الصور</h1>
+        <p class="subtitle">ارفع صور الفعاليات والأنشطة لعرضها في معرض الصور</p>
+
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+            <i class="fas fa-images"></i>
+            <p>اضغط هنا أو اسحب الصور للرفع</p>
+            <p class="hint">JPG, PNG, WEBP - الحد الأقصى 5 ميجابايت للصورة</p>
+        </div>
+
         <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFiles(this.files)">
-        <div class="progress"><div class="progress-fill" id="fill"></div></div>
-        <button class="btn" id="btn" onclick="upload()" disabled>رفع الصور</button>
+        <div class="files-preview" id="filesPreview"></div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-info"><span id="progressText">جاري الرفع...</span><span id="progressPercent">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <button class="btn" id="uploadBtn" onclick="uploadFiles()" disabled><i class="fas fa-upload"></i> رفع الصور</button>
         <div class="status" id="status"></div>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+        <a href="index.html#slider" class="gallery-link"><i class="fas fa-images"></i> عرض معرض الصور</a>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+        import { getStorage, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAK6z_1SB7g5iWIjvVlNzw3qJX9Q_vOukQ",
-            authDomain: "maera-46640.firebaseapp.com",
-            projectId: "maera-46640",
-            storageBucket: "maera-46640.firebasestorage.app",
-            messagingSenderId: "578014821772",
-            appId: "1:578014821772:web:5b4f56b1cfea16b30a2aa9"
+            apiKey: "AIzaSyDs_A0u6X646sQTxpoEH80Y-fgFjU9gYLM",
+            authDomain: "maera-46640-f4c4f.firebaseapp.com",
+            projectId: "maera-46640-f4c4f",
+            storageBucket: "maera-46640-f4c4f.firebasestorage.app",
+            messagingSenderId: "99613600863",
+            appId: "1:99613600863:web:232e7b0319a91e7fac3fea",
+            measurementId: "G-3N9JE3Q51E"
         };
 
         const app = initializeApp(firebaseConfig);
         const storage = getStorage(app);
 
-        let files = [];
+        const CORRECT_PASSWORD = 'admin2026';
+        if (sessionStorage.getItem('adminLoggedIn') === 'true') showUploadScreen();
 
-        window.handleFiles = (selected) => {
-            files = Array.from(selected);
-            document.getElementById('btn').disabled = files.length === 0;
-            document.getElementById('status').textContent = files.length + ' صور محددة';
+        window.checkPassword = () => {
+            const input = document.getElementById('passwordInput').value;
+            const error = document.getElementById('loginError');
+            if (input === CORRECT_PASSWORD) {
+                sessionStorage.setItem('adminLoggedIn', 'true');
+                showUploadScreen();
+            } else {
+                error.classList.add('show');
+                document.getElementById('passwordInput').value = '';
+                setTimeout(() => error.classList.remove('show'), 3000);
+            }
         };
 
-        window.upload = async () => {
-            const btn = document.getElementById('btn');
+        window.logout = () => {
+            sessionStorage.removeItem('adminLoggedIn');
+            location.reload();
+        };
+
+        function showUploadScreen() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('uploadScreen').style.display = 'block';
+        }
+
+        let files = [];
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (e) => { e.preventDefault(); uploadArea.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+        window.handleFiles = (selected) => {
+            const newFiles = Array.from(selected).filter(file => file.type.startsWith('image/'));
+            if (newFiles.length === 0) { showStatus('الرجاء اختيار ملفات صور فقط', 'error'); return; }
+            files = [...files, ...newFiles];
+            updatePreview(); updateButton();
+        };
+
+        function updatePreview() {
+            const preview = document.getElementById('filesPreview');
+            preview.innerHTML = files.map((file, index) => `
+                <div class="file-item">
+                    <i class="fas fa-image"></i>
+                    <span>${file.name}</span>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                    <button class="remove-btn" onclick="removeFile(${index})" title="حذف"><i class="fas fa-times"></i></button>
+                </div>`).join('');
+        }
+
+        window.removeFile = (index) => { files.splice(index, 1); updatePreview(); updateButton(); };
+
+        function updateButton() {
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = files.length === 0;
+            btn.innerHTML = files.length > 0 ? `<i class="fas fa-upload"></i> رفع ${files.length} صورة` : `<i class="fas fa-upload"></i> رفع الصور`;
+        }
+
+        function showStatus(message, type) {
             const status = document.getElementById('status');
-            const fill = document.getElementById('fill');
-            const progress = document.querySelector('.progress');
-            
-            btn.disabled = true;
-            progress.style.display = 'block';
+            status.className = 'status ' + type;
+            status.innerHTML = message;
+        }
+
+        window.uploadFiles = async () => {
+            if (files.length === 0) return;
+            const btn = document.getElementById('uploadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const progressPercent = document.getElementById('progressPercent');
+
+            btn.disabled = true; progressContainer.style.display = 'block'; showStatus('جاري رفع الصور...', 'info');
+            let uploaded = 0, failed = 0;
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
@@ -70,29 +212,31 @@
                 const storageRef = ref(storage, name);
                 const task = uploadBytesResumable(storageRef, file);
 
-                await new Promise((resolve, reject) => {
-                    task.on('state_changed',
-                        (snap) => {
-                            const p = (snap.bytesTransferred / snap.totalBytes) * 100;
-                            fill.style.width = p + '%';
-                        },
-                        reject,
-                        resolve
-                    );
-                });
+                try {
+                    await new Promise((resolve, reject) => {
+                        task.on('state_changed',
+                            (snapshot) => {
+                                const fileProgress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                                const totalProgress = ((i + fileProgress / 100) / files.length) * 100;
+                                progressFill.style.width = totalProgress + '%';
+                                progressPercent.textContent = Math.round(totalProgress) + '%';
+                                progressText.textContent = `جاري رفع ${file.name}... (${i + 1}/${files.length})`;
+                            }, reject, resolve
+                        );
+                    });
+                    uploaded++;
+                } catch (error) { failed++; console.error('Error uploading', file.name, error); }
             }
 
-            fill.style.width = '100%';
-            status.innerHTML = '✅ تم الرفع بنجاح!';
-            
+            progressFill.style.width = '100%'; progressPercent.textContent = '100%';
+            if (failed === 0) showStatus(`✅ تم رفع ${uploaded} صورة بنجاح! سيتم عرضها في معرض الصور خلال لحظات.`, 'success');
+            else showStatus(`⚠️ تم رفع ${uploaded} صورة بنجاح، وفشل رفع ${failed} صورة.`, 'error');
+
             setTimeout(() => {
-                files = [];
-                document.getElementById('fileInput').value = '';
-                progress.style.display = 'none';
-                fill.style.width = '0%';
-                btn.disabled = true;
-                status.textContent = '';
-            }, 3000);
+                files = []; document.getElementById('fileInput').value = '';
+                progressContainer.style.display = 'none'; progressFill.style.width = '0%';
+                document.getElementById('filesPreview').innerHTML = ''; updateButton();
+            }, 5000);
         };
     </script>
 </body>
